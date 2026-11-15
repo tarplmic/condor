@@ -28,9 +28,13 @@ def symbols_in(expression):
         return casadi.symvar(expression)
 
 
+def to_numeric(value):
+    return casadi.evalf(value).toarray()
+
+
 def is_constant(symbol):
     """evaluate whether the :attr:`symbol` is a constant (e.g., numeric)"""
-    return not isinstance(symbol, symbol_class) or symbol.is_constant()
+    return len(symbols_in(symbol)) == 0
 
 
 def process_relational_element(elem):
