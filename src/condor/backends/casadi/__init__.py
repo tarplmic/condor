@@ -254,9 +254,12 @@ def unique_to_symmetric(unique, symbolic=True):
         matrix_symbols = np.empty(use_shape)
     indices = np.tril_indices(n)
     for kk, (i, j) in enumerate(zip(*indices)):
-        matrix_symbols[i, j] = unique[kk]
+        use_val = unique[kk]
+        if isinstance(use_val, np.ndarray):
+            use_val = use_val.squeeze()
+        matrix_symbols[i, j] = use_val
         if i != j:
-            matrix_symbols[j, i] = unique[kk]
+            matrix_symbols[j, i] = use_val
     if symbolic:
         symbol_list = matrix_symbols.tolist()
         matrix_symbols = casadi.vcat([casadi.hcat(row) for row in symbol_list])

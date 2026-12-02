@@ -570,3 +570,28 @@ def test_resample_check_tplus(mass_spring_ode):
     simd = sim.resample(0.1, include_events=False)
     assert all(simd.x[simd.t < 0.45] > 0)
     assert all(simd.x[simd.t > 0.45] < 0)
+
+
+def test_index_symmetric():
+    class ODE(co.ODESystem):
+        x = state(shape=2)
+        C = state(shape=(2, 2), symmetric=True)
+        w = parameter()
+        A = ops.zeros((2, 2))
+        A[0, 1] = 1
+        W = ops.diag([0, w])
+
+        dot[x] = A @ x
+        dot[C] = A @ C + C @ A.T + W
+
+        initial[x] = parameter(name="initial_x", shape=2)
+        initial_C_diag = parameter(shape=2)  # noqa: N815
+        initial[C] = ops.diag(initial_C_diag)
+
+    class Sim(ODE.TrajectoryAnalysis):
+        tf = 10
+
+    sim = Sim(w=0.01, initial_x=[10, -1], initial_C_diag=[0.01, 0.001])
+
+    sim[3:6]
+    sim[4]
