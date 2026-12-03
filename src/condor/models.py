@@ -1408,8 +1408,9 @@ class Model(metaclass=ModelType):
         err_string = ""
 
         for input_field in cls._meta.input_fields:
-            for name in list(input_field.keys()):
-                desired_shape = getattr(cls, name).shape
+            for elem in input_field:
+                desired_shape = elem.shape
+                name = elem.name
                 input_value = getattr(self, name)
 
                 if not isinstance(input_value, backend.symbol_class):
