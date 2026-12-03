@@ -22,8 +22,8 @@ from condor.backend.operators import (
     substitute,
     unstack,
 )
+from condor.callbacks import create_solver_failure_callback
 from condor.fields import BaseElement
-from condor.handlers import create_solver_failure_handler
 
 from .utils import options_to_kwargs
 
@@ -52,6 +52,8 @@ class TrajectoryAnalysis:
     forward or reverse solvers, respectively. Without either prefix, the option will be
     passed to both solvers. For additional details on the Solver options, see the
     :class:`~condor.solvers.sweeping_gradient_method` solvers.
+
+    An additional Option is solver_failure_callback.
     """
 
     class Solver(Enum):
@@ -77,9 +79,16 @@ class TrajectoryAnalysis:
         state_solver=None,
         adjoint_solver=None,
         solver=Solver.dopri5,
-        solver_failure_handler=None,
+        solver_failure_callback=None,
         **kwargs,
     ):
+        """
+        solver_failure_callback can be composed of either class
+        instances that inherit from one of the :mod:`~condor.callbacks`
+        or strings corresponding to :class:`~condor.callbacks.SolverCallbackEnum`.
+        This can be a single input or a list of the items above.
+        """
+
         self.state_options = state_options = {}
         self.adjoint_options = adjoint_options = {}
         for k, v in kwargs.items():
@@ -304,8 +313,8 @@ class TrajectoryAnalysis:
         else:
             self.dynamic_output_func = None
 
-        solver_failure_handler = create_solver_failure_handler(
-            self.model_instance, solver_failure_handler
+        solver_failure_callback = create_solver_failure_callback(
+            self.model_instance, solver_failure_callback
         )
 
         self.state_system = sgm.System(
@@ -323,7 +332,7 @@ class TrajectoryAnalysis:
             num_events=num_events,
             terminating=terminating,
             dynamic_output=self.dynamic_output_func,
-            solver_failure_callback=solver_failure_handler,
+            solver_failure_callback=solver_failure_callback,
             **state_options,
         )
         self.state_system.model_instance = self.model_instance

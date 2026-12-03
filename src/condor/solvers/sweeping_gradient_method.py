@@ -255,9 +255,7 @@ class SolverSciPyBase(SolverMixin):
                     results.e.append(Root(len(results.t), np.zeros(system.num_events)))
                     self.store_result(results.t[-1], results.x[-1])
                     if self.system.solver_failure_callback is not None:
-                        self.system.solver_failure_callback(
-                            system=self.system, solver=solver
-                        )
+                        self.system.solver_failure_callback(self)
                     return
 
                 # assume we have an event, either a true event or at next_t

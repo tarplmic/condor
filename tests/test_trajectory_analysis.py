@@ -4,9 +4,9 @@ from scipy import linalg
 
 import condor as co
 from condor.backend import operators as ops
-from condor.handlers import (
-    BaseHandler,
-    ExceptionHandler,
+from condor.callbacks import (
+    BaseCallback,
+    ThrowExceptionCallback,
 )
 
 
@@ -576,36 +576,36 @@ def test_resample_check_tplus(mass_spring_ode):
     assert all(simd.x[simd.t > 0.45] < 0)
 
 
-class MyFailureHandlerClass(BaseHandler):
-    def __call__(self, **kwargs):
+class MyFailureCallbackClass(BaseCallback):
+    def __call__(self, solver_class):
         pass
 
 
 @pytest.mark.parametrize(
-    ("handler_choices"),
+    ("callback_choices"),
     [
-        "Exception",
-        ["Exception"],
-        ExceptionHandler(),
-        [ExceptionHandler()],
-        [MyFailureHandlerClass(), ExceptionHandler()],
+        "ThrowException",
+        ["ThrowException"],
+        ThrowExceptionCallback(),
+        [ThrowExceptionCallback()],
+        [MyFailureCallbackClass(), ThrowExceptionCallback()],
     ],
 )
-def test_solver_failure_handler(handler_choices):
+def test_solver_failure_callback(callback_choices):
     class MySystem(co.ODESystem):
         r = state()
         vel = parameter()
         dot[r] = vel
         initial[r] = 0.0
 
-    class SimDefaultHandlers(MySystem.TrajectoryAnalysis):
+    class SimDefaultCallbacks(MySystem.TrajectoryAnalysis):
         tf = 20.0
 
         class Options:
-            solver_failure_handler = handler_choices
+            solver_failure_callback = callback_choices
 
     with pytest.raises(RuntimeError, match="Integration unsuccessful"):
-        my_sim = SimDefaultHandlers(vel=5e150)
+        my_sim = SimDefaultCallbacks(vel=5e150)
 
 
 def test_index_symmetric():
