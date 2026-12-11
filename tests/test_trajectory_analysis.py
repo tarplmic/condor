@@ -577,7 +577,7 @@ def test_resample_check_tplus(mass_spring_ode):
 
 
 class MyFailureCallbackClass(BaseCallback):
-    def __call__(self, solver_class):
+    def __call__(self, solver):
         pass
 
 

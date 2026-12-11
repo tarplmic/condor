@@ -11,9 +11,9 @@ class BaseCallback(ABC):
     """
 
     @abstractmethod
-    def __call__(self, solver_class):
+    def __call__(self, solver):
         """
-        All solver failure callbacks must have solver_class passed in as an input
+        All solver failure callbacks must have solver passed in as an input
         to allow for different arguments depending on the callback.
         """
         pass
@@ -56,8 +56,8 @@ class TrajAnalysisPrintDebugCallback(BaseCallback):
         self.traj_analysis.bind_result(traj_analysis.model_instance, res)
         self.dot_hist = self.traj_analysis.model.state.wrap(dot_hist.T)
 
-    def __call__(self, solver_class):
-        system = solver_class.system
+    def __call__(self, solver):
+        system = solver.system
 
         self.compute_states_outputs_derivs(system)
         traj_analysis = self.traj_analysis
@@ -93,9 +93,9 @@ class TrajAnalysisSaveNpzCallback(BaseCallback):
     def __init__(self, path="trajectory_analysis_result_log"):
         self.debug_file_name = path
 
-    def __call__(self, solver_class):
+    def __call__(self, solver):
         print(f"Saving results to {self.debug_file_name}")
-        system = solver_class.system
+        system = solver.system
         system.result.save(self.debug_file_name)
 
 
@@ -104,7 +104,7 @@ class BreakpointCallback(BaseCallback):
     General callback to call a breakpoint upon solver failure.
     """
 
-    def __call__(self, solver_class):
+    def __call__(self, solver):
         breakpoint()
 
 
@@ -113,7 +113,7 @@ class ThrowExceptionCallback(BaseCallback):
     General callback to call an exception upon solver failure.
     """
 
-    def __call__(self, solver_class):
+    def __call__(self, solver):
         error_msg = "Integration unsuccessful"
         raise RuntimeError(error_msg)
 
@@ -160,9 +160,9 @@ def create_solver_failure_callback(model_instance, failure_callback_choices):
                 handle.model_instance = model_instance
                 stacked_callbacks.append(handle)
 
-        def stacked_callable(solver_class):
+        def stacked_callable(solver):
             for func in stacked_callbacks:
-                func(solver_class)
+                func(solver)
 
         callback = stacked_callable
     else:
