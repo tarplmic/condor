@@ -4,7 +4,7 @@ from enum import Enum
 import numpy as np
 
 
-class BaseCallback(ABC):
+class Callback(ABC):
     """
     Base abstract class for all other condor solver failure callbacks
     to inherit from.
@@ -13,13 +13,12 @@ class BaseCallback(ABC):
     @abstractmethod
     def __call__(self, solver):
         """
-        All solver failure callbacks must have solver passed in as an input
-        to allow for different arguments depending on the callback.
+        All solver failure callbacks must have solver passed in as an input.
         """
         pass
 
 
-class TrajAnalysisPrintDebugCallback(BaseCallback):
+class TrajAnalysisPrintDebugCallback(Callback):
     """
     Callback specific to TrajectoryAnalysis models. This computes a time
     history of outputs, state derivatives, and states for the model up
@@ -84,7 +83,7 @@ class TrajAnalysisPrintDebugCallback(BaseCallback):
             print(data[..., -1])
 
 
-class TrajAnalysisSaveNpzCallback(BaseCallback):
+class TrajAnalysisSaveNpzCallback(Callback):
     """
     Callback specific to TrajectoryAnalysis models. This saves time
     history data to a npz file.
@@ -99,7 +98,7 @@ class TrajAnalysisSaveNpzCallback(BaseCallback):
         system.result.save(self.debug_file_name)
 
 
-class BreakpointCallback(BaseCallback):
+class BreakpointCallback(Callback):
     """
     General callback to call a breakpoint upon solver failure.
     """
@@ -108,9 +107,9 @@ class BreakpointCallback(BaseCallback):
         breakpoint()
 
 
-class ThrowExceptionCallback(BaseCallback):
+class ThrowExceptionCallback(Callback):
     """
-    General callback to call an exception upon solver failure.
+    General callback to throw an exception upon solver failure.
     """
 
     def __call__(self, solver):
@@ -124,7 +123,7 @@ class SolverCallbackEnum(Enum):
     callback classes.
     """
 
-    Base = BaseCallback
+    Base = Callback
     TrajAnalysisPrintDebug = TrajAnalysisPrintDebugCallback
     TrajAnalysisSaveNpz = TrajAnalysisSaveNpzCallback
     Breakpoint = BreakpointCallback

@@ -53,7 +53,6 @@ class TrajectoryAnalysis:
     passed to both solvers. For additional details on the Solver options, see the
     :class:`~condor.solvers.sweeping_gradient_method` solvers.
 
-    An additional Option is solver_failure_callback.
     """
 
     class Solver(Enum):
@@ -82,12 +81,6 @@ class TrajectoryAnalysis:
         solver_failure_callback=None,
         **kwargs,
     ):
-        """
-        solver_failure_callback can be composed of either class
-        instances that inherit from one of the :mod:`~condor.callbacks`
-        or strings corresponding to :class:`~condor.callbacks.SolverCallbackEnum`.
-        This can be a single input or a list of the items above.
-        """
 
         self.state_options = state_options = {}
         self.adjoint_options = adjoint_options = {}
