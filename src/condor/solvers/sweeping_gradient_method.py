@@ -61,13 +61,13 @@ class SolverSciPyBase(SolverMixin):
 
         Keyword arguments with a ``rootfinder_`` prefix are passed to the rootfinder
         method during the rootfinding step.
-    
+
     solver_failure_callback
         solver_failure_callback can be composed of either class
         instances that inherit from one of the :mod:`~condor.callbacks`
         or strings corresponding to :class:`~condor.callbacks.SolverCallbackEnum`.
         This can be a single input or a list of the items above.
-        
+
     """
 
     SOLVER_NAME = None

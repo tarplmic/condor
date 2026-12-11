@@ -81,7 +81,6 @@ class TrajectoryAnalysis:
         solver_failure_callback=None,
         **kwargs,
     ):
-
         self.state_options = state_options = {}
         self.adjoint_options = adjoint_options = {}
         for k, v in kwargs.items():
