@@ -1,3 +1,5 @@
+import sys
+
 import numpy as np
 import pytest
 from scipy import linalg
@@ -606,6 +608,40 @@ def test_solver_failure_callback(callback_choices):
 
     with pytest.raises(RuntimeError, match="Integration unsuccessful"):
         my_sim = SimDefaultCallbacks(vel=5e150)
+
+
+def test_solver_failure_callback_raises(mass_spring_ode, monkeypatch):
+    global callback_broke  # noqa: PLW0603
+
+    class Sim(mass_spring_ode.TrajectoryAnalysis):
+        tf = 1
+        initial[v] = 1e150
+
+        class Options:
+            solver_failure_callback = "Breakpoint"
+
+    callback_broke = False
+
+    def hook():
+        global callback_broke  # noqa: PLW0603
+        callback_broke = True
+
+    monkeypatch.setattr(sys, "breakpointhook", hook)
+    Sim(wn=10)
+    assert callback_broke
+
+
+def test_solver_failure_callback_print(mass_spring_ode, capsys):
+    class Sim(mass_spring_ode.TrajectoryAnalysis):
+        tf = 1
+        initial[v] = 1e150
+
+        class Options:
+            solver_failure_callback = "TrajAnalysisPrintDebug"
+
+    Sim(wn=10)
+    out = capsys.readouterr()
+    assert "Values of States Before Failure" in out.out
 
 
 def test_index_symmetric():
