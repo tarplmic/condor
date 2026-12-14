@@ -6,14 +6,15 @@ import numpy as np
 
 class Callback(ABC):
     """
-    Base abstract class for all other condor solver failure callbacks
+    Base abstract class for all default condor solver failure callbacks
     to inherit from.
     """
 
     @abstractmethod
     def __call__(self, solver):
         """
-        All solver failure callbacks must have solver passed in as an input.
+        All solver failure callbacks must have solver passed in as an input
+        to their call function.
         """
         pass
 

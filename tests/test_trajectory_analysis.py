@@ -7,7 +7,6 @@ from scipy import linalg
 import condor as co
 from condor.backend import operators as ops
 from condor.callbacks import (
-    Callback,
     ThrowExceptionCallback,
 )
 
@@ -578,7 +577,7 @@ def test_resample_check_tplus(mass_spring_ode):
     assert all(simd.x[simd.t > 0.45] < 0)
 
 
-class MyFailureCallbackClass(Callback):
+class MyFailureCallbackClass:
     def __call__(self, solver):
         pass
 
